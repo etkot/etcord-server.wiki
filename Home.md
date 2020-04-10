@@ -48,13 +48,26 @@ Server sends a response
 | 0x01      | Client   |                     |            |                                                        |
 
 ### GET_CHANNELS
-
+| Packet ID | Sent To  | Field Name          | Field Type | Notes                                                  |
+|-----------|----------|---------------------|------------|--------------------------------------------------------|
+| 0x02      | Server   |                     |            |                                                        |
 
 ### GET_TEXT_HISTORY
-
+| Packet ID | Sent To  | Field Name          | Field Type | Notes                                                  |
+|-----------|----------|---------------------|------------|--------------------------------------------------------|
+| 0x03      | Server   |                     |            |                                                        |
 
 ### CHAT_MESSAGE
-
+| Packet ID | Sent To  | Field Name          | Field Type | Notes                                                  |
+|-----------|----------|---------------------|------------|--------------------------------------------------------|
+| 0x0A      | Server   |                     |            |                                                        |
 
 ### VOICE_CHANNEL_JOIN
+| Packet ID | Sent To  | Field Name          | Field Type | Notes                                                  |
+|-----------|----------|---------------------|------------|--------------------------------------------------------|
+| 0x14      | Server   |                     |            |                                                        |
 
+### VOICE_CHANNEL_LEAVE
+| Packet ID | Sent To  | Field Name          | Field Type | Notes                                                  |
+|-----------|----------|---------------------|------------|--------------------------------------------------------|
+| 0x15      | Server   |                     |            |                                                        |
