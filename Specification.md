@@ -8,7 +8,7 @@ Communication happens with packets. Packets are constructed like this
 | Field Name | Field Type | Notes                                                                 |
 |------------|------------|-----------------------------------------------------------------------|
 | Length     | short      | Length of Packet ID + Data                                            |
-| Packet ID  | char       |                                                                       |
+| Packet ID  | char       | One of the packet IDs listed below                                    |
 | Data       | Byte Array | Depends on the connection state and packet ID, see the sections below |
 
 
