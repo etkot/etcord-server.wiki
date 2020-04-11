@@ -80,7 +80,7 @@ Sent when a client disconnects
 |-----------|----------|---------------------|---------------------|---------------------------------------------|
 | 0x02      | Client   | Client ID           | short               | ID of the client that disconnected          |
 
-If the client was in a voice channel when disconnecting a [VOICE CHANNEL LEAVE](#voicechannelleave) packet will also be sent
+If the client was in a voice channel when disconnecting a [VOICE CHANNEL LEAVE](#voice-channel-leave) packet will also be sent
 
 
 
