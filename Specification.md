@@ -66,7 +66,7 @@ This is the first packet a client sends to a server. If some other packet is sen
 Sent when a new client connected to the server
 | Packet ID | Sent To  | Field Name          | Field Type          | Notes                                       |
 |-----------|----------|---------------------|---------------------|---------------------------------------------|
-| 0x01      | Client   | Client ID           | short               | ID of the new client                        |
+| 0x02      | Client   | Client ID           | short               | ID of the new client                        |
 |           |          | Name                | string              | Username of the new client                  |
 
 The client that just connected can ignore this packet
@@ -78,7 +78,7 @@ The client that just connected can ignore this packet
 Sent when a client disconnects
 | Packet ID | Sent To  | Field Name          | Field Type          | Notes                                       |
 |-----------|----------|---------------------|---------------------|---------------------------------------------|
-| 0x02      | Client   | Client ID           | short               | ID of the client that disconnected          |
+| 0x03      | Client   | Client ID           | short               | ID of the client that disconnected          |
 
 If the client was in a voice channel when disconnecting a [VOICE CHANNEL LEAVE](#voice-channel-leave) packet will also be sent
 
