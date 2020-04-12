@@ -24,6 +24,7 @@ Communication happens with packets. Packets are constructed like this
 | int            | 4                     | Integer between -2147483648 and 2147483647                 |
 | bool           | 1                     | Boolean value. False is `0x00` and everything else is true |
 | string         | n                     | NULL terminated string                                     |
+| data           | n                     | Arbitary data. Type and length is known form context       |
 | optional X     | 0 or size of X        | Whether set or not is known from context                   |
 | array of X     | count times size of X | Count is known from context                                |
 | X enum         | size of X             | Meanings are listed in notes                               |
@@ -37,27 +38,55 @@ Packets sent on the TCP socket
 
 
 
+### HANDSHAKE
+
+This is the first packet a client sends to a server. If some other packet is sent the connection will be closed. If this packet isn't sent in the first 30 seconds the connection will also be closed.
+| Packet ID | Sent To  | Field Name             | Field Type     | Notes                                                                |
+|-----------|----------|------------------------|----------------|----------------------------------------------------------------------|
+| 0x00      | Server   | Protocol Version Major | uchar          | Major version of the protocol to use                                 |
+|           |          | Protocol Version Minor | uchar          | Minor version of the protocol to use                                 |
+|           |          | Next state             | uchar enum     | (None = 0, Login = 1)                                                |
+
+| Packet ID | Sent To  | Field Name             | Field Type     | Notes                                                                |
+|-----------|----------|------------------------|----------------|----------------------------------------------------------------------|
+| 0x00      | Client   | Next state             | uchar enum     | (None = 0, Login = 1)                                                |
+
+if Next State is None the connection will now be closed
+
+
+
+#### Errors
+
+| Error Code | Error Data | Meaning                   | Notes                  |
+|------------|------------|---------------------------|------------------------|
+| 0x01       | 2 x uchar  | Protocol version too low  | Data will have the major and minor version of the lowest protocol version that the server accepts |
+| 0x02       | 2 x uchar  | Protocol version too high | Data will have the major and minor version of the highest protocol version that the server accepts |
+
+After sending the error message the server closes the connection
+
+
 ### ERROR
 
 General error sent when a client sends a malformed request
 | Packet ID | Sent To  | Field Name          | Field Type     | Notes                                                                |
 |-----------|----------|---------------------|----------------|----------------------------------------------------------------------|
-| 0x00      | Client   | Packet ID           | uchar          | The packet ID of the request that caused this error (`0` if general) |
-|           |          | Error Code          | ushort         | See the lists in messages. For general errors see the list below.    |
-|           |          | Error message       | string         | Can be empty                                                         |
+| 0x01      | Client   | Packet ID           | uchar          | The packet ID of the request that caused this error (`0` if general) |
+|           |          | Error Code          | uchar          | See the lists in messages. For general errors see the list below.    |
+|           |          | Error Data Lenght   | ushort         | Length of Error Data                                                 |
+|           |          | Error Data          | data           | Data related to the Error Code. Can be empty.                        |
 
 
 
 ### LOGIN
 
-This is the first packet a client sends to a server. If some other packet is sent the connection will be closed. If this packet isn't sent in the first 30 seconds the connection will also be closed. 
+Should be done after handshake
 | Packet ID | Sent To  | Field Name          | Field Type          | Notes                                       |
 |-----------|----------|---------------------|---------------------|---------------------------------------------|
-| 0x01      | Server   | Name                | string              | Username the client wants to use            |
+| 0x02      | Server   | Name                | string              | Username the client wants to use            |
 
 | Packet ID | Sent To  | Field Name          | Field Type          | Notes                                       |
 |-----------|----------|---------------------|---------------------|---------------------------------------------|
-| 0x01      | Client   | Client ID           | ushort              | Client's ID set by server                   |
+| 0x02      | Client   | Client ID           | ushort              | Client's ID set by server                   |
 
 
 
@@ -66,7 +95,7 @@ This is the first packet a client sends to a server. If some other packet is sen
 Sent when a new client connected to the server
 | Packet ID | Sent To  | Field Name          | Field Type          | Notes                                       |
 |-----------|----------|---------------------|---------------------|---------------------------------------------|
-| 0x02      | Client   | Client ID           | ushort              | ID of the new client                        |
+| 0x03      | Client   | Client ID           | ushort              | ID of the new client                        |
 |           |          | Name                | string              | Username of the new client                  |
 
 The client that just connected can ignore this packet
@@ -78,7 +107,7 @@ The client that just connected can ignore this packet
 Sent when a client disconnects
 | Packet ID | Sent To  | Field Name          | Field Type          | Notes                                       |
 |-----------|----------|---------------------|---------------------|---------------------------------------------|
-| 0x03      | Client   | Client ID           | short               | ID of the client that disconnected          |
+| 0x04      | Client   | Client ID           | short               | ID of the client that disconnected          |
 
 If the client was in a voice channel when disconnecting a [VOICE CHANNEL LEAVE](#voice-channel-leave) packet will also be sent
 
