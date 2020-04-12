@@ -5,11 +5,11 @@ Etcord uses two sockets: TCP and UDP (default on port 3879)
 # Packets
 Communication happens with packets. Packets are constructed like this
 
-| Field Name | Field Type | Notes                                                                 |
-|------------|------------|-----------------------------------------------------------------------|
-| Length     | short      | Length of Packet ID + Data                                            |
-| Packet ID  | char       | One of the packet IDs listed below                                    |
-| Data       | Byte Array | Depends on the connection state and packet ID, see the sections below |
+| Field Name | Field Type     | Notes                                                                 |
+|------------|----------------|-----------------------------------------------------------------------|
+| Length     | ushort         | Length of Packet ID + Data                                            |
+| Packet ID  | char           | One of the packet IDs listed below                                    |
+| Data       | Byte Array     | Depends on the connection state and packet ID, see the sections below |
 
 
 
@@ -18,9 +18,9 @@ Communication happens with packets. Packets are constructed like this
 | Field Type     | Size (bytes)          | Notes                                                      |
 |----------------|-----------------------|------------------------------------------------------------|
 | char           | 1                     | Integer between -128 and 127                               |
-| unsigned char  | 1                     | Integer between 0 and 255                                  |
+| uchar          | 1                     | Integer between 0 and 255                                  |
 | short          | 2                     | Integer between -32768 and 32767                           |
-| unsigned short | 2                     | Integer between 0 and 65535                                |
+| ushort         | 2                     | Integer between 0 and 65535                                |
 | int            | 4                     | Integer between -2147483648 and 2147483647                 |
 | bool           | 1                     | Boolean value. False is `0x00` and everything else is true |
 | string         | n                     | NULL terminated string                                     |
@@ -40,11 +40,11 @@ Packets sent on the TCP socket
 ### ERROR
 
 General error sent when a client sends a malformed request
-| Packet ID | Sent To  | Field Name          | Field Type | Notes                                                                |
-|-----------|----------|---------------------|------------|----------------------------------------------------------------------|
-| 0x00      | Client   | Packet ID           | char       | The packet ID of the request that caused this error (`0` if general) |
-|           |          | Error Code          | short      | See the lists in messages. For general errors see the list below.    |
-|           |          | Error message       | string     | Can be empty                                                         |
+| Packet ID | Sent To  | Field Name          | Field Type     | Notes                                                                |
+|-----------|----------|---------------------|----------------|----------------------------------------------------------------------|
+| 0x00      | Client   | Packet ID           | uchar          | The packet ID of the request that caused this error (`0` if general) |
+|           |          | Error Code          | ushort         | See the lists in messages. For general errors see the list below.    |
+|           |          | Error message       | string         | Can be empty                                                         |
 
 
 
@@ -57,7 +57,7 @@ This is the first packet a client sends to a server. If some other packet is sen
 
 | Packet ID | Sent To  | Field Name          | Field Type          | Notes                                       |
 |-----------|----------|---------------------|---------------------|---------------------------------------------|
-| 0x01      | Client   | Client ID           | short               | Client's ID set by server                   |
+| 0x01      | Client   | Client ID           | ushort              | Client's ID set by server                   |
 
 
 
@@ -66,7 +66,7 @@ This is the first packet a client sends to a server. If some other packet is sen
 Sent when a new client connected to the server
 | Packet ID | Sent To  | Field Name          | Field Type          | Notes                                       |
 |-----------|----------|---------------------|---------------------|---------------------------------------------|
-| 0x02      | Client   | Client ID           | short               | ID of the new client                        |
+| 0x02      | Client   | Client ID           | ushort              | ID of the new client                        |
 |           |          | Name                | string              | Username of the new client                  |
 
 The client that just connected can ignore this packet
@@ -87,16 +87,16 @@ If the client was in a voice channel when disconnecting a [VOICE CHANNEL LEAVE](
 ### GET CLIENTS
 
 Client asks server for other clients that are connected
-| Packet ID | Sent To  | Field Name          | Field Type              | Notes                                      |
-|-----------|----------|---------------------|-------------------------|--------------------------------------------|
-| 0x05      | Server   | Type                | char enum               | (Get all = 0, Get one = 1, Get many = 2)   |
-|           |          | Client ID           | optional short          | Set if Type is 1                           |
-|           |          | Count               | optional short          | Set if Type is 2                           |
-|           |          | Client IDs          | optional array of short | Set if Type is 2                           |
+| Packet ID | Sent To  | Field Name          | Field Type               | Notes                                      |
+|-----------|----------|---------------------|--------------------------|--------------------------------------------|
+| 0x05      | Server   | Type                | uchar enum               | (Get all = 0, Get one = 1, Get many = 2)   |
+|           |          | Client ID           | optional ushort          | Set if Type is 1                           |
+|           |          | Count               | optional ushort          | Set if Type is 2                           |
+|           |          | Client IDs          | optional array of ushort | Set if Type is 2                           |
 
 | Packet ID | Sent To  | Field Name          | Field Type          | Notes                                          |
 |-----------|----------|---------------------|---------------------|------------------------------------------------|
-| 0x05      | Client   | Count               | short               | Number of elements in the client array         |
+| 0x05      | Client   | Count               | ushort              | Number of elements in the client array         |
 |           |          | Clients             | array of [ClientData](#clientdata) |                                 |
 
 
@@ -109,7 +109,7 @@ Client asks server for other clients that are connected
 
 | Packet ID | Sent To  | Field Name          | Field Type          | Notes                                          |
 |-----------|----------|---------------------|---------------------|------------------------------------------------|
-| 0x06      | Client   | Count               | short               | Number of elements in the channels array       |
+| 0x06      | Client   | Count               | ushort              | Number of elements in the channels array       |
 |           |          | Channels            | array of [ChannelData](#channeldata) |                               |
 
 
@@ -118,14 +118,14 @@ Client asks server for other clients that are connected
 
 | Packet ID | Sent To  | Field Name          | Field Type | Notes                                                   |
 |-----------|----------|---------------------|------------|---------------------------------------------------------|
-| 0x10      | Server   | Channel ID          | short      | ID of the channel to get messages from                  |
-|           |          | Count               | short      | The max amount of messages the client wishes to receive |
-|           |          | Offset ID           | short      | Get Count messages before message with this ID          |
+| 0x10      | Server   | Channel ID          | ushort     | ID of the channel to get messages from                  |
+|           |          | Count               | ushort     | The max amount of messages the client wishes to receive |
+|           |          | Offset ID           | ushort     | Get Count messages before message with this ID          |
 
 | Packet ID | Sent To  | Field Name          | Field Type | Notes                                                   |
 |-----------|----------|---------------------|------------|---------------------------------------------------------|
-| 0x10      | Client   | Channel ID          | short      | ID of the channel the messages are from                 |
-|           |          | Count               | short      | Number of elements in the messages array                |
+| 0x10      | Client   | Channel ID          | ushort     | ID of the channel the messages are from                 |
+|           |          | Count               | ushort     | Number of elements in the messages array                |
 |           |          | Messages            | array of [MessageData](#messagedata) |                               |
 
 First message in a text channel should be an empty message set by the server (Client ID `0`)
@@ -138,12 +138,12 @@ If the given channel doesn't have text chat an empty array is given
 Used to send or receive a newly sent chat message message
 | Packet ID | Sent To  | Field Name          | Field Type | Notes                                                   |
 |-----------|----------|---------------------|------------|---------------------------------------------------------|
-| 0x11      | Server   | Channel ID          | short      | ID of the channel where to send this message            |
+| 0x11      | Server   | Channel ID          | ushort     | ID of the channel where to send this message            |
 |           |          | content             | string     | Text content of the message                             |
 
 | Packet ID | Sent To  | Field Name          | Field Type                  | Notes                                                   |
 |-----------|----------|---------------------|-----------------------------|---------------------------------------------------------|
-| 0x11      | Client   | Channel ID          | short                       | ID of the channel this message was sent to              |
+| 0x11      | Client   | Channel ID          | ushort                      | ID of the channel this message was sent to              |
 |           |          | Message             | [MessageData](#messagedata) | Message data                                            |
 
 
@@ -152,12 +152,12 @@ Used to send or receive a newly sent chat message message
 
 | Packet ID | Sent To  | Field Name          | Field Type | Notes                                                   |
 |-----------|----------|---------------------|------------|---------------------------------------------------------|
-| 0x20      | Server   | Channel ID          | short      | ID of the voice channel to join                         |
+| 0x20      | Server   | Channel ID          | ushort     | ID of the voice channel to join                         |
 
 | Packet ID | Sent To  | Field Name          | Field Type | Notes                                                   |
 |-----------|----------|---------------------|------------|---------------------------------------------------------|
-| 0x21      | Client   | Channel ID          | short      | ID of the voice channel the client joined               |
-|           |          | Client ID           | short      | ID of the client that joined                            |
+| 0x21      | Client   | Channel ID          | ushort     | ID of the voice channel the client joined               |
+|           |          | Client ID           | ushort     | ID of the client that joined                            |
 
 Server will send this message also when the client join a channel. If the Client ID is same as the client's ID it means that the client joined the channel. 
 
@@ -171,8 +171,8 @@ Server will send this message also when the client join a channel. If the Client
 
 | Packet ID | Sent To  | Field Name          | Field Type | Notes                                                   |
 |-----------|----------|---------------------|------------|---------------------------------------------------------|
-| 0x21      | Client   | Channel ID          | short      | ID of the voice channel the client left                 |
-|           |          | Client ID           | short      | ID of the client that left                              |
+| 0x21      | Client   | Channel ID          | ushort     | ID of the voice channel the client left                 |
+|           |          | Client ID           | ushort     | ID of the client that left                              |
 |           |          | Reason              | char enum  | (Left = 0, Moved = 1, Kicked = 2, Banned = 3)           |
 
 If the Client ID is same as the client's ID it means that the client left the channel. 
@@ -185,7 +185,7 @@ If the Client ID is same as the client's ID it means that the client left the ch
 
 | Field Name          | Field Type | Notes                                                                                   |
 |---------------------|------------|-----------------------------------------------------------------------------------------|
-| User ID             | short      | This ID is used in later communications about this user (ID `0` is reserver for server) |
+| User ID             | ushort     | This ID is used in later communications about this user (ID `0` is reserver for server) |
 | Name                | string     | Username of this client                                                                 |
 
 
@@ -194,8 +194,8 @@ If the Client ID is same as the client's ID it means that the client left the ch
 
 | Field Name          | Field Type | Notes                                                                                    |
 |---------------------|------------|------------------------------------------------------------------------------------------|
-| Channel ID          | short      | This ID is used in later communications about this channel (ID 0 is reserver for server) |
-| Parent ID           | short      | ID of the parent channel. `0` if no parent channel has no parent                         |
+| Channel ID          | ushort     | This ID is used in later communications about this channel (ID 0 is reserver for server) |
+| Parent ID           | ushort     | ID of the parent channel. `0` if no parent channel has no parent                         |
 | Name                | string     |                                                                                          |
 | Type                | char enum  | (None = 0, Text chat = 1, Voice chat = 2, Both = 3)                                      |
 
@@ -206,8 +206,8 @@ If the Client ID is same as the client's ID it means that the client left the ch
 Channel ID is known from context
 | Field Name          | Field Type | Notes                                                      |
 |---------------------|------------|------------------------------------------------------------|
-| Message ID          | short      | ID of this message (Channel specific)                      |
-| Sender ID           | short      | User ID of the client that sent this message               |
+| Message ID          | ushort     | ID of this message (Channel specific)                      |
+| Sender ID           | ushort     | User ID of the client that sent this message               |
 | Sender Name         | string     | Username of the client that sent this message              |
 | Content             | string     | Text content of the message                                |
 
