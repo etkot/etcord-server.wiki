@@ -185,7 +185,7 @@ Used to send or receive a newly sent chat message message
 
 | Packet ID | Sent To  | Field Name          | Field Type | Notes                                                   |
 |-----------|----------|---------------------|------------|---------------------------------------------------------|
-| 0x21      | Client   | Channel ID          | ushort     | ID of the voice channel the client joined               |
+| 0x20      | Client   | Channel ID          | ushort     | ID of the voice channel the client joined               |
 |           |          | Client ID           | ushort     | ID of the client that joined                            |
 
 Server will send this message also when the client join a channel. If the Client ID is same as the client's ID it means that the client joined the channel. 
